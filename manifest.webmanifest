@@ -1,0 +1,19 @@
+{
+  "name": "考研督学助手",
+  "short_name": "考研督学",
+  "description": "督促考研复习、记录每天学习内容的小网站",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

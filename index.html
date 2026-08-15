@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="考研督学助手 - 督促考研复习、记录每天学习内容的小网站">
+<title>考研督学助手</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4f46e5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="考研督学">
+<style>
+:root{
+  --bg:#f1f5f9; --card:#ffffff; --text:#0f172a; --muted:#64748b;
+  --primary:#4f46e5; --primary2:#7c3aed; --accent:#0ea5e9;
+  --border:#e2e8f0; --ok:#16a34a; --warn:#f59e0b; --danger:#dc2626;
+  --shadow:0 1px 3px rgba(15,23,42,.08),0 10px 30px rgba(15,23,42,.06);
+}
+[data-theme="dark"]{
+  --bg:#0b1220; --card:#151e2e; --text:#e2e8f0; --muted:#94a3b8;
+  --border:#263246; --shadow:0 1px 3px rgba(0,0,0,.45),0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+button{touch-action:manipulation}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  background:var(--bg); color:var(--text); line-height:1.6;
+  min-height:100vh; transition:background .3s,color .3s;
+}
+.wrap{max-width:960px;margin:0 auto;padding:16px 16px 40px}
+[hidden]{display:none!important}
+
+/* 顶部 */
+.top{
+  background:linear-gradient(120deg,#4f46e5,#7c3aed 55%,#0ea5e9);
+  color:#fff; border-radius:16px; padding:20px 24px; margin-bottom:16px;
+  display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;
+  box-shadow:0 12px 30px rgba(79,70,229,.35);
+}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{font-size:40px;line-height:1}
+.brand-txt h1{font-size:24px;letter-spacing:1px}
+.brand-txt p{font-size:13px;opacity:.85;margin-top:2px}
+.top-right{display:flex;align-items:center;gap:14px}
+.icon-btn{
+  background:rgba(255,255,255,.18);border:none;color:#fff;font-size:18px;
+  width:38px;height:38px;border-radius:10px;cursor:pointer;transition:background .2s;
+}
+.icon-btn:hover{background:rgba(255,255,255,.3)}
+.countdown{text-align:right}
+.cd-num b{font-size:36px;line-height:1}
+.cd-num span{font-size:16px;opacity:.9}
+.cd-label{font-size:12px;opacity:.85;margin-top:2px}
+
+/* 标签页 */
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button{
+  flex:1;min-width:120px;padding:11px 10px;border:1px solid var(--border);border-radius:12px;
+  background:var(--card);color:var(--muted);font-size:15px;cursor:pointer;
+  transition:all .2s;font-family:inherit;
+}
+.tabs button:hover{border-color:var(--primary);color:var(--primary)}
+.tabs button.active{
+  background:linear-gradient(120deg,#4f46e5,#7c3aed);color:#fff;border-color:transparent;
+  box-shadow:0 6px 16px rgba(79,70,229,.35);
+}
+
+/* 卡片 */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:18px 20px;box-shadow:var(--shadow);margin-bottom:16px;transition:background .3s;
+}
+.card h2{font-size:16px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h2 .sub{font-size:12px;color:var(--muted);font-weight:normal}
+.big-num{font-size:44px;font-weight:800;color:var(--primary);line-height:1.2}
+.big-num small{font-size:16px;color:var(--muted);font-weight:normal}
+.progress{height:10px;background:var(--bg);border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.progress .bar{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#4f46e5,#0ea5e9);transition:width .5s}
+.progress .bar.done{background:linear-gradient(90deg,#16a34a,#4ade80)}
+.muted{color:var(--muted);font-size:13px}
+.streak-line{margin-top:10px;font-size:14px}
+.streak-line b{color:var(--warn);font-size:18px}
+.banner{
+  border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:14px;
+  border:1px dashed var(--warn);background:rgba(245,158,11,.1);color:var(--warn);
+}
+.install-hint{
+  display:flex;align-items:center;gap:8px;
+  border-color:var(--primary);background:rgba(79,70,229,.08);color:var(--primary);
+}
+
+/* 表单 */
+.form{display:flex;flex-direction:column;gap:10px}
+.frow{display:flex;gap:10px}
+.frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.inp,.sel{
+  width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;
+  background:var(--bg);color:var(--text);font-size:14px;font-family:inherit;outline:none;
+  transition:border .2s;
+}
+.inp:focus,.sel:focus{border-color:var(--primary)}
+.btn{
+  padding:10px 16px;border:none;border-radius:10px;background:var(--bg);color:var(--text);
+  font-size:14px;cursor:pointer;font-family:inherit;transition:filter .2s;
+  border:1px solid var(--border);
+}
+.btn:hover{filter:brightness(.95)}
+.btn.primary{background:linear-gradient(120deg,#4f46e5,#7c3aed);color:#fff;border:none}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.danger{background:rgba(220,38,38,.12);color:var(--danger);border-color:rgba(220,38,38,.3)}
+.btn.ghost{background:transparent;border:1px dashed var(--border);color:var(--muted)}
+
+/* 徽章/列表 */
+.badge{
+  display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;
+  white-space:nowrap;
+}
+ul{list-style:none}
+.task{
+  display:flex;align-items:center;gap:10px;padding:12px 6px;
+  border-bottom:1px dashed var(--border);
+}
+.task:last-child{border-bottom:none}
+.task.done .task-content{text-decoration:line-through;color:var(--muted)}
+.task input[type=checkbox]{width:18px;height:18px;accent-color:var(--primary);cursor:pointer;flex:none}
+.task-content{flex:1;font-size:14px}
+.task-min{color:var(--muted);font-size:13px;white-space:nowrap}
+.del{
+  border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:15px;
+  padding:2px 6px;border-radius:6px;flex:none;
+}
+.del:hover{color:var(--danger);background:rgba(220,38,38,.1)}
+.empty{color:var(--muted);font-size:13px;padding:10px 0;text-align:center}
+
+/* 记录列表 */
+.rec-date{
+  font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 6px;
+  border-bottom:1px solid var(--border);padding-bottom:4px;
+}
+.rec-item{
+  display:flex;align-items:center;gap:10px;padding:9px 4px;
+  border-bottom:1px dashed var(--border);font-size:14px;
+}
+.rec-item:last-child{border-bottom:none}
+.rec-min{color:var(--primary);font-weight:600;white-space:nowrap;font-size:13px}
+.rec-content{flex:1;color:var(--text)}
+
+/* 统计 */
+.stat-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat-card{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:14px;text-align:center;box-shadow:var(--shadow);
+}
+.stat-card .num{font-size:26px;font-weight:800;color:var(--primary)}
+.stat-card .lb{font-size:12px;color:var(--muted);margin-top:2px}
+.bar-txt{font-size:12px;fill:var(--muted)}
+.bar-date{font-size:12px;fill:var(--muted)}
+
+/* 科目分布 */
+.sbar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px}
+.sbar-label{width:84px;flex:none;display:flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.sbar-track{flex:1;height:12px;background:var(--bg);border-radius:99px;overflow:hidden}
+.sbar-fill{height:100%;border-radius:99px;transition:width .5s}
+.sbar-val{width:110px;text-align:right;color:var(--muted);flex:none;font-size:12px}
+
+/* 周对比 */
+.wc-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--border);font-size:14px}
+.wc-row:last-of-type{border-bottom:none}
+.wc-delta{margin-top:10px;font-size:14px;font-weight:600}
+.wc-delta.up{color:var(--ok)}
+.wc-delta.down{color:var(--danger)}
+
+/* 日历 */
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cal-head button{
+  border:none;background:var(--bg);color:var(--text);width:32px;height:32px;
+  border-radius:8px;cursor:pointer;font-size:18px;
+}
+.cal-head span{font-weight:700;font-size:15px}
+.cal-hd{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px}
+.cal-hd div{text-align:center;font-size:12px;color:var(--muted);padding:4px 0}
+.cal-grid-inner{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-cell{
+  aspect-ratio:1;border-radius:8px;background:var(--bg);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;font-size:13px;position:relative;
+}
+.cal-cell.studied{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-weight:600}
+.cal-cell.studied .cal-min{color:rgba(255,255,255,.85)}
+.cal-cell.today{outline:2px solid var(--accent);outline-offset:1px}
+.cal-cell.empty{visibility:hidden}
+.cal-min{font-size:10px;color:var(--muted);line-height:1.2}
+
+/* 设置 */
+label.set{display:block;margin-bottom:12px;font-size:14px}
+label.set .inp{margin-top:6px}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;background:var(--bg);
+  border:1px solid var(--border);border-radius:99px;padding:5px 8px 5px 12px;
+  margin:0 8px 8px 0;font-size:13px;
+}
+.chip-x{border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:13px;padding:0 2px}
+.chip-x:hover{color:var(--danger)}
+
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:24px;padding:0 16px}
+
+@media (max-width:680px){
+  .grid2,.frow3{grid-template-columns:1fr}
+  .frow{flex-direction:column}
+  .stat-cards{grid-template-columns:repeat(2,1fr)}
+  .tabs button{min-width:calc(50% - 4px)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo">📚</div>
+      <div class="brand-txt">
+        <h1>考研督学助手</h1>
+        <p id="todayLine"></p>
+      </div>
+    </div>
+    <div class="top-right">
+      <button id="themeBtn" class="icon-btn" title="切换深色/浅色模式">🌙</button>
+      <div class="countdown">
+        <div class="cd-num"><b id="cdNum">--</b><span> 天</span></div>
+        <div class="cd-label">距离考研（<span id="cdDate"></span>）</div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="today" class="active">📋 今日计划</button>
+    <button data-tab="log">✍️ 学习记录</button>
+    <button data-tab="stats">📊 学习统计</button>
+    <button data-tab="settings">⚙️ 设置</button>
+  </nav>
+
+  <main>
+    <!-- ============ 今日计划 ============ -->
+    <section id="tab-today">
+      <div id="installHint" class="banner install-hint" hidden>
+        <span id="installText" style="flex:1"></span>
+        <button id="installClose" class="del" title="知道了">✕</button>
+      </div>
+      <div id="banner1" class="banner" hidden></div>
+      <div id="banner2" class="banner" hidden></div>
+      <div class="grid2">
+        <div class="card">
+          <h2>🎯 今日目标进度 <span class="sub" id="todayDate"></span></h2>
+          <div class="big-num" id="todayMinutes">0 <small>分钟</small></div>
+          <div class="progress"><div class="bar" id="goalBar"></div></div>
+          <p class="muted" id="goalText"></p>
+          <div class="streak-line">🔥 连续打卡 <b id="streak">0</b> 天</div>
+        </div>
+        <div class="card">
+          <h2>⚡ 快捷记录</h2>
+          <form id="quickForm" class="form" autocomplete="off">
+            <div class="frow">
+              <select id="qSubject" class="sel"></select>
+              <input type="number" id="qMin" class="inp" min="1" max="1440" placeholder="时长(分钟)" required>
+            </div>
+            <input type="text" id="qContent" class="inp" placeholder="学了什么（可留空）">
+            <button type="submit" class="btn primary">记录学习 ✓</button>
+          </form>
+        </div>
+      </div>
+      <div class="card">
+        <h2>📌 今日任务 <span class="sub" id="taskStatus"></span></h2>
+        <form id="taskForm" class="form" autocomplete="off" style="margin-bottom:8px">
+          <div class="frow">
+            <select id="tSubject" class="sel"></select>
+            <input type="number" id="tMin" class="inp" min="1" max="1440" placeholder="预计(分钟)" required>
+          </div>
+          <div class="frow">
+            <input type="text" id="tContent" class="inp" placeholder="任务内容，如：做完高数第三章习题" required>
+            <button type="submit" class="btn">添加任务 +</button>
+          </div>
+        </form>
+        <ul id="taskList"></ul>
+      </div>
+    </section>
+
+    <!-- ============ 学习记录 ============ -->
+    <section id="tab-log" hidden>
+      <div class="card">
+        <h2>✍️ 添加学习记录</h2>
+        <form id="recForm" class="form" autocomplete="off">
+          <div class="frow3">
+            <input type="date" id="rDate" class="inp">
+            <select id="rSubject" class="sel"></select>
+            <input type="number" id="rMin" class="inp" min="1" max="1440" placeholder="时长(分钟)" required>
+          </div>
+          <input type="text" id="rContent" class="inp" placeholder="今天学了什么内容？" required>
+          <button type="submit" class="btn primary">保存记录 ✓</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>📖 全部记录</h2>
+        <div id="recList"></div>
+      </div>
+    </section>
+
+    <!-- ============ 学习统计 ============ -->
+    <section id="tab-stats" hidden>
+      <div class="stat-cards">
+        <div class="stat-card"><div class="num" id="stTotal">0</div><div class="lb">累计学习时长</div></div>
+        <div class="stat-card"><div class="num" id="stDays">0</div><div class="lb">学习天数</div></div>
+        <div class="stat-card"><div class="num" id="stStreak">0</div><div class="lb">连续打卡(天)</div></div>
+        <div class="stat-card"><div class="num" id="stTasks">0</div><div class="lb">完成任务数</div></div>
+      </div>
+      <div class="card">
+        <h2>📈 近 7 天学习时长（分钟）</h2>
+        <div id="barChart"></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h2>🎨 科目分布</h2><div id="subjectBars"></div></div>
+        <div class="card"><h2>⚖️ 本周 vs 上周</h2><div id="weekCompare"></div></div>
+      </div>
+      <div class="card">
+        <h2>🗓️ 打卡日历</h2>
+        <div class="cal-head">
+          <button id="calPrev">‹</button>
+          <span id="calTitle"></span>
+          <button id="calNext">›</button>
+        </div>
+        <div class="cal-hd"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>
+        <div class="cal-grid-inner" id="calGrid"></div>
+        <p class="muted" style="margin-top:10px">紫色 = 有学习记录，蓝色描边 = 今天</p>
+      </div>
+    </section>
+
+    <!-- ============ 设置 ============ -->
+    <section id="tab-settings" hidden>
+      <div class="card">
+        <h2>🎯 目标设置</h2>
+        <label class="set">考研日期
+          <input type="date" id="examDate" class="inp">
+        </label>
+        <label class="set">每日目标学习时长（分钟）
+          <input type="number" id="goalMin" class="inp" min="1" max="1440">
+        </label>
+        <button class="btn primary" id="saveSettings">保存设置</button>
+      </div>
+      <div class="card">
+        <h2>📚 科目管理</h2>
+        <div id="subjectChips"></div>
+        <div class="frow">
+          <input type="text" id="newSubj" class="inp" placeholder="新科目名称，如：政治 / 英语 / 数学 / 专业课">
+          <button class="btn" id="addSubj">添加科目</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>💾 数据管理</h2>
+        <p class="muted" style="margin-bottom:12px">所有数据保存在浏览器本地（localStorage），换电脑或清缓存前请先导出备份。</p>
+        <div class="frow" style="flex-wrap:wrap">
+          <button class="btn primary" id="exportBtn">⬇️ 导出数据(JSON)</button>
+          <label class="btn ghost" style="cursor:pointer">⬆️ 导入数据<input type="file" id="importFile" accept=".json,application/json" hidden></label>
+          <button class="btn danger" id="resetBtn">🗑️ 清空所有数据</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="quote"></footer>
+</div>
+
+<script>
+'use strict';
+/* ================= 数据层 ================= */
+const KEY = 'kaoyan-dushu-v1';
+const THEME_KEY = 'kaoyan-theme';
+const DEFAULT_SUBJECTS = ['政治','英语','数学','专业课'];
+
+function defaultExamDate(){
+  const now = new Date();
+  let year = now.getFullYear();
+  if (now.getMonth() === 11 && now.getDate() > 15) year += 1;
+  return year + '-12-19';
+}
+function defaultData(){
+  return {
+    settings: { examDate: defaultExamDate(), dailyGoalMin: 480, subjects: DEFAULT_SUBJECTS.slice() },
+    tasks: [],   // {id, date, subject, content, minutes, done}
+    records: []  // {id, date, subject, minutes, content}
+  };
+}
+function load(){
+  const def = defaultData();
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const d = JSON.parse(raw);
+      return {
+        settings: Object.assign(def.settings, d.settings || {}),
+        tasks: d.tasks || [],
+        records: d.records || []
+      };
+    }
+  }catch(e){ console.warn('读取数据失败，使用默认数据', e); }
+  return def;
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(data)); }
+
+let data = load();
+
+/* ================= 工具函数 ================= */
+function fmt(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function todayStr(){ return fmt(new Date()); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function recordsOn(date){ return data.records.filter(r => r.date === date); }
+function subjColor(subject){
+  const colors = ['#4f46e5','#0ea5e9','#16a34a','#f59e0b','#dc2626','#7c3aed','#0891b2','#db2777','#65a30d','#ea580c','#0284c7','#9333ea'];
+  let h = 0;
+  for(const c of String(subject)) h = (h * 31 + c.charCodeAt(0)) % 997;
+  return colors[h % colors.length];
+}
+function calcStreak(){
+  const s = new Set();
+  data.records.forEach(r => s.add(r.date));
+  data.tasks.forEach(t => { if(t.done) s.add(t.date); });
+  let streak = 0;
+  const d = new Date();
+  if(!s.has(fmt(d))) d.setDate(d.getDate() - 1); // 今天还没学则从昨天算起
+  while(s.has(fmt(d))){ streak++; d.setDate(d.getDate() - 1); }
+  return streak;
+}
+function daysUntil(examDate){
+  const exam = new Date(examDate + 'T00:00:00');
+  const now = new Date(); now.setHours(0,0,0,0);
+  return Math.round((exam - now) / 86400000);
+}
+function fillSubjectSelect(sel, selected){
+  sel.innerHTML = data.settings.subjects.map(s =>
+    '<option value="' + esc(s) + '"' + (s === selected ? ' selected' : '') + '>' + esc(s) + '</option>'
+  ).join('');
+}
+
+/* ================= DOM 引用 ================= */
+const $ = id => document.getElementById(id);
+const el = {
+  cdNum:$('cdNum'), cdDate:$('cdDate'), todayLine:$('todayLine'), themeBtn:$('themeBtn'),
+  banner1:$('banner1'), banner2:$('banner2'),
+  todayDate:$('todayDate'), todayMinutes:$('todayMinutes'), goalBar:$('goalBar'),
+  goalText:$('goalText'), streak:$('streak'), taskStatus:$('taskStatus'), taskList:$('taskList'),
+  recList:$('recList'), barChart:$('barChart'), subjectBars:$('subjectBars'), weekCompare:$('weekCompare'),
+  calTitle:$('calTitle'), calGrid:$('calGrid'), quote:$('quote'),
+  stTotal:$('stTotal'), stDays:$('stDays'), stStreak:$('stStreak'), stTasks:$('stTasks'),
+  examDate:$('examDate'), goalMin:$('goalMin'), subjectChips:$('subjectChips')
+};
+
+/* ================= 渲染 ================= */
+function renderAll(){
+  renderHeader(); renderToday(); renderLog(); renderStats(); renderSettings();
+}
+function renderHeader(){
+  const exam = data.settings.examDate;
+  const d = daysUntil(exam);
+  el.cdNum.textContent = d >= 0 ? d : '已开考';
+  el.cdDate.textContent = exam;
+  const now = new Date();
+  const week = ['日','一','二','三','四','五','六'][now.getDay()];
+  el.todayLine.textContent = '今天是 ' + fmt(now) + ' 星期' + week + '，坚持就是胜利 💪';
+}
+function renderToday(){
+  const today = todayStr();
+  const mins = recordsOn(today).reduce((s,r) => s + r.minutes, 0);
+  const goal = data.settings.dailyGoalMin;
+  el.todayDate.textContent = '（' + today + '）';
+  el.todayMinutes.innerHTML = mins + ' <small>分钟</small>';
+  const pct = Math.min(100, Math.round(mins / goal * 100));
+  el.goalBar.style.width = pct + '%';
+  el.goalBar.classList.toggle('done', mins >= goal);
+  el.goalText.textContent = mins >= goal
+    ? '🎉 已达成每日目标 ' + goal + ' 分钟，太棒了！'
+    : '今日目标 ' + goal + ' 分钟，还差 ' + (goal - mins) + ' 分钟，加油！';
+  el.streak.textContent = calcStreak();
+
+  // 督促横幅
+  const undone = data.tasks.filter(t => t.date === today && !t.done).length;
+  el.banner1.hidden = !(undone > 0);
+  el.banner1.textContent = '📌 今天还有 ' + undone + ' 项任务未完成，别忘了完成它们！';
+  const hour = new Date().getHours();
+  el.banner2.hidden = !(mins === 0 && hour >= 15);
+  el.banner2.textContent = hour >= 21
+    ? '🌙 已经晚上了，今天还没有学习记录，哪怕学 20 分钟也是进步！'
+    : '⏰ 今天还没有学习记录，现在开始学习吧！';
+
+  // 任务列表
+  const tasks = data.tasks.filter(t => t.date === today);
+  el.taskStatus.textContent = tasks.length
+    ? (undone ? '（还有 ' + undone + ' 项未完成）' : '（全部完成 🎉）')
+    : '（今天还没有任务）';
+  el.taskList.innerHTML = tasks.length ? tasks.map(t =>
+    '<li class="task' + (t.done ? ' done' : '') + '">' +
+      '<input type="checkbox" data-task="' + t.id + '"' + (t.done ? ' checked' : '') + '>' +
+      '<span class="badge" style="background:' + subjColor(t.subject) + '22;color:' + subjColor(t.subject) + '">' + esc(t.subject) + '</span>' +
+      '<span class="task-content">' + esc(t.content) + '</span>' +
+      '<span class="task-min">' + t.minutes + ' 分钟</span>' +
+      '<button class="del" data-del="task:' + t.id + '" title="删除">✕</button>' +
+    '</li>'
+  ).join('') : '<li class="empty">今天还没有安排任务，添加一个吧～</li>';
+
+  fillSubjectSelect($('qSubject'));
+  fillSubjectSelect($('tSubject'));
+  document.title = undone > 0 ? '(' + undone + ') 考研督学助手' : '考研督学助手';
+}
+function renderLog(){
+  const map = new Map();
+  data.records.slice().sort((a,b) => b.date.localeCompare(a.date)).forEach(r => {
+    if(!map.has(r.date)) map.set(r.date, []);
+    map.get(r.date).push(r);
+  });
+  let html = '';
+  if(!data.records.length) html = '<p class="empty">还没有学习记录，去「今日计划」快速打卡吧！</p>';
+  for(const [date, recs] of map){
+    const total = recs.reduce((s,r) => s + r.minutes, 0);
+    html += '<div class="rec-date">' + date + ' · 共 ' + total + ' 分钟</div>';
+    recs.forEach(r => {
+      html += '<div class="rec-item">' +
+        '<span class="badge" style="background:' + subjColor(r.subject) + '22;color:' + subjColor(r.subject) + '">' + esc(r.subject) + '</span>' +
+        '<span class="rec-min">' + r.minutes + ' 分钟</span>' +
+        '<span class="rec-content">' + esc(r.content) + '</span>' +
+        '<button class="del" data-del="rec:' + r.id + '" title="删除">✕</button>' +
+      '</div>';
+    });
+  }
+  el.recList.innerHTML = html;
+  fillSubjectSelect($('rSubject'));
+}
+function renderStats(){
+  const totalMin = data.records.reduce((s,r) => s + r.minutes, 0);
+  const studyDays = new Set();
+  data.records.forEach(r => studyDays.add(r.date));
+  data.tasks.forEach(t => { if(t.done) studyDays.add(t.date); });
+  const doneTasks = data.tasks.filter(t => t.done).length;
+  el.stTotal.textContent = totalMin >= 60
+    ? Math.floor(totalMin / 60) + 'h' + (totalMin % 60 ? totalMin % 60 + 'm' : '')
+    : totalMin + 'm';
+  el.stDays.textContent = studyDays.size;
+  el.stStreak.textContent = calcStreak();
+  el.stTasks.textContent = doneTasks;
+  renderBarChart();
+  renderSubjectBars();
+  renderWeekCompare();
+  renderCalendar();
+}
+function renderBarChart(){
+  const W = 600, H = 230, padL = 10, padB = 28, padT = 14;
+  const week = ['日','一','二','三','四','五','六'];
+  const days = [];
+  for(let i = 6; i >= 0; i--){
+    const d = new Date(); d.setDate(d.getDate() - i);
+    days.push({ ds: fmt(d), label: week[d.getDay()] });
+  }
+  const mins = days.map(x => recordsOn(x.ds).reduce((s,r) => s + r.minutes, 0));
+  const max = Math.max.apply(null, mins.concat([60]));
+  const bw = (W - padL * 2) / 7;
+  let bars = '', labels = '';
+  days.forEach((x, i) => {
+    const h = mins[i] / max * (H - padT - padB);
+    const x0 = padL + i * bw;
+    bars += '<rect x="' + (x0 + bw * 0.18) + '" y="' + (H - padB - h) + '" width="' + (bw * 0.64) +
+            '" height="' + Math.max(h, mins[i] ? 2 : 0) + '" rx="5" fill="url(#gBar)"></rect>';
+    if(mins[i] > 0) bars += '<text x="' + (x0 + bw / 2) + '" y="' + (H - padB - h - 6) + '" text-anchor="middle" class="bar-txt">' + mins[i] + '</text>';
+    labels += '<text x="' + (x0 + bw / 2) + '" y="' + (H - 8) + '" text-anchor="middle" class="bar-date">' + x.label + '</text>';
+  });
+  el.barChart.innerHTML =
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="200" preserveAspectRatio="xMidYMid meet">' +
+      '<defs><linearGradient id="gBar" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="#4f46e5"/>' +
+      '</linearGradient></defs>' + bars + labels +
+    '</svg>';
+}
+function renderSubjectBars(){
+  const total = {};
+  data.records.forEach(r => { total[r.subject] = (total[r.subject] || 0) + r.minutes; });
+  const entries = Object.entries(total).sort((a,b) => b[1] - a[1]);
+  const max = entries.reduce((m,e) => Math.max(m, e[1]), 1);
+  const grand = entries.reduce((s,e) => s + e[1], 0);
+  if(!entries.length){ el.subjectBars.innerHTML = '<p class="empty">还没有学习记录，快去打卡吧！</p>'; return; }
+  el.subjectBars.innerHTML = entries.map(([s, m]) => {
+    const pct = grand ? Math.round(m / grand * 100) : 0;
+    return '<div class="sbar-row">' +
+      '<div class="sbar-label"><span class="dot" style="background:' + subjColor(s) + '"></span>' + esc(s) + '</div>' +
+      '<div class="sbar-track"><div class="sbar-fill" style="width:' + Math.round(m / max * 100) + '%;background:' + subjColor(s) + '"></div></div>' +
+      '<div class="sbar-val">' + m + ' 分钟 · ' + pct + '%</div>' +
+    '</div>';
+  }).join('');
+}
+function renderWeekCompare(){
+  const sum = a => a.reduce((x,y) => x + y, 0);
+  const weekA = [], weekB = [];
+  const now = new Date();
+  for(let i = 0; i < 7; i++){ const d = new Date(now); d.setDate(d.getDate() - i); weekA.push(recordsOn(fmt(d)).reduce((s,r) => s + r.minutes, 0)); }
+  for(let i = 7; i < 14; i++){ const d = new Date(now); d.setDate(d.getDate() - i); weekB.push(recordsOn(fmt(d)).reduce((s,r) => s + r.minutes, 0)); }
+  const a = sum(weekA), b = sum(weekB);
+  const ha = (Math.round(a / 60 * 10) / 10), hb = (Math.round(b / 60 * 10) / 10);
+  let html = '<div class="wc-row"><span>本周（近 7 天）</span><b>' + ha + ' 小时</b></div>' +
+             '<div class="wc-row"><span>上周（前 7 天）</span><b>' + hb + ' 小时</b></div>';
+  if(a > 0 || b > 0){
+    const pct = b > 0 ? Math.round((a - b) / b * 100) : 100;
+    const up = pct >= 0;
+    html += '<div class="wc-delta ' + (up ? 'up' : 'down') + '">' +
+            (up ? '📈 比上周多 ' : '📉 比上周少 ') + Math.abs(pct) + '%' +
+            (up ? '，继续保持！' : '，这周要加把劲了！') + '</div>';
+  } else {
+    html += '<p class="muted" style="margin-top:10px">还没有数据，先去学习吧～</p>';
+  }
+  el.weekCompare.innerHTML = html;
+}
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+function renderCalendar(){
+  const first = new Date(calYear, calMonth, 1);
+  const startDow = first.getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const today = todayStr();
+  let cells = '';
+  for(let i = 0; i < startDow; i++) cells += '<div class="cal-cell empty"></div>';
+  for(let d = 1; d <= daysInMonth; d++){
+    const ds = fmt(new Date(calYear, calMonth, d));
+    const min = recordsOn(ds).reduce((s,r) => s + r.minutes, 0);
+    cells += '<div class="cal-cell' + (ds === today ? ' today' : '') + (min > 0 ? ' studied' : '') + '">' +
+             d + (min > 0 ? '<span class="cal-min">' + min + 'm</span>' : '') + '</div>';
+  }
+  el.calTitle.textContent = calYear + ' 年 ' + (calMonth + 1) + ' 月';
+  el.calGrid.innerHTML = cells;
+}
+function renderSettings(){
+  el.examDate.value = data.settings.examDate;
+  el.goalMin.value = data.settings.dailyGoalMin;
+  el.subjectChips.innerHTML = data.settings.subjects.map(s =>
+    '<span class="chip"><span class="dot" style="background:' + subjColor(s) + '"></span>' + esc(s) +
+    '<button class="chip-x" data-subj="' + esc(s) + '" title="删除科目">✕</button></span>'
+  ).join('');
+}
+
+/* ================= 数据操作 ================= */
+function addRecord(date, subject, minutes, content){
+  data.records.push({ id: uid(), date: date, subject: subject, minutes: minutes, content: content || '' });
+  save(); renderAll();
+}
+function addTask(subject, content, minutes){
+  data.tasks.push({ id: uid(), date: todayStr(), subject: subject, content: content, minutes: minutes, done: false });
+  save(); renderAll();
+}
+
+/* ================= 事件绑定 ================= */
+document.querySelectorAll('.tabs button').forEach(b =>
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('active', x === b));
+    document.querySelectorAll('main section').forEach(s => s.hidden = s.id !== 'tab-' + b.dataset.tab);
+    window.scrollTo({ top: 0 });
+  })
+);
+
+$('quickForm').addEventListener('submit', e => {
+  e.preventDefault();
+  addRecord(todayStr(), $('qSubject').value, parseInt($('qMin').value, 10), $('qContent').value.trim());
+  $('qMin').value = ''; $('qContent').value = '';
+});
+$('taskForm').addEventListener('submit', e => {
+  e.preventDefault();
+  addTask($('tSubject').value, $('tContent').value.trim(), parseInt($('tMin').value, 10));
+  $('tContent').value = ''; $('tMin').value = '';
+});
+$('recForm').addEventListener('submit', e => {
+  e.preventDefault();
+  addRecord($('rDate').value, $('rSubject').value, parseInt($('rMin').value, 10), $('rContent').value.trim());
+  $('rMin').value = ''; $('rContent').value = '';
+});
+
+// 任务勾选 / 删除（事件委托）
+document.addEventListener('change', e => {
+  const cb = e.target.closest('[data-task]');
+  if(!cb) return;
+  const task = data.tasks.find(t => t.id === cb.dataset.task);
+  if(task){ task.done = cb.checked; save(); renderAll(); }
+});
+document.addEventListener('click', e => {
+  const del = e.target.closest('[data-del]');
+  if(del){
+    if(!confirm('确定删除这条记录吗？')) return;
+    const [type, id] = del.dataset.del.split(':');
+    if(type === 'rec') data.records = data.records.filter(r => r.id !== id);
+    else data.tasks = data.tasks.filter(t => t.id !== id);
+    save(); renderAll(); return;
+  }
+  const chip = e.target.closest('[data-subj]');
+  if(chip){
+    const s = chip.dataset.subj;
+    if(!confirm('确定删除科目「' + s + '」吗？已有记录仍会保留显示。')) return;
+    data.settings.subjects = data.settings.subjects.filter(x => x !== s);
+    save(); renderAll();
+  }
+});
+
+// 设置
+$('saveSettings').addEventListener('click', () => {
+  data.settings.examDate = $('examDate').value || defaultExamDate();
+  data.settings.dailyGoalMin = Math.max(1, parseInt($('goalMin').value, 10) || 480);
+  save(); renderAll();
+  alert('设置已保存 ✅');
+});
+$('addSubj').addEventListener('click', () => {
+  const s = $('newSubj').value.trim();
+  if(!s) return;
+  if(data.settings.subjects.includes(s)){ alert('该科目已存在'); return; }
+  data.settings.subjects.push(s);
+  $('newSubj').value = '';
+  save(); renderAll();
+});
+$('exportBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '考研学习数据备份-' + todayStr() + '.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+$('importFile').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const d = JSON.parse(reader.result);
+      if(!d || typeof d !== 'object' || !d.settings) throw new Error('格式不正确');
+      data = { settings: Object.assign(defaultData().settings, d.settings), tasks: d.tasks || [], records: d.records || [] };
+      save(); renderAll();
+      alert('导入成功 ✅');
+    }catch(err){ alert('导入失败：文件格式不正确'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+$('resetBtn').addEventListener('click', () => {
+  if(!confirm('确定要清空所有数据吗？此操作不可恢复！')) return;
+  if(!confirm('再次确认：真的要清空吗？建议先导出备份。')) return;
+  localStorage.removeItem(KEY);
+  data = defaultData();
+  save(); renderAll();
+  alert('数据已清空');
+});
+
+// 日历翻页
+$('calPrev').addEventListener('click', () => { calMonth--; if(calMonth < 0){ calMonth = 11; calYear--; } renderCalendar(); });
+$('calNext').addEventListener('click', () => { calMonth++; if(calMonth > 11){ calMonth = 0; calYear++; } renderCalendar(); });
+
+// 主题切换
+function applyTheme(t){
+  document.documentElement.dataset.theme = t;
+  el.themeBtn.textContent = t === 'dark' ? '☀️' : '🌙';
+}
+el.themeBtn.addEventListener('click', () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem(THEME_KEY, t);
+  applyTheme(t);
+});
+
+// 励志语录
+const QUOTES = [
+  '坚持不是胜利，坚持到底才是胜利。',
+  '你背单词时，阿拉斯加的鳕鱼正跃出水面；你算数学时，太平洋彼岸的海鸥振翅掠过城市上空。你努力时，那些你觉得终生不会见到的风景，正在一步步向你走来。',
+  '现在流的每一滴汗，都会在考场上变成分数。',
+  '考研的路上，最怕的是"我本可以"。',
+  '每一天的努力，都是在为未来的自己铺路。',
+  '行百里者半九十，越到最后越要坚持。',
+  '你觉得累，是因为你在走上坡路。',
+  '自律给我自由，坚持给我未来。',
+  '没有白走的路，每一步都算数。',
+  '一研为定，定为研一！',
+  '别人在玩，你在学；别人在睡，你在背——这就是你赢的方式。'
+];
+
+/* ================= 初始化 ================= */
+$('rDate').value = todayStr();
+applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+el.quote.textContent = '💬 ' + QUOTES[Math.floor(Math.random() * QUOTES.length)];
+
+// 手机「添加到主屏幕」提示
+(function setupInstallHint(){
+  const h = $('installHint');
+  const close = $('installClose');
+  const mq = m => window.matchMedia && window.matchMedia(m).matches;
+  if(mq('(display-mode: standalone)') || !mq('(max-width: 680px)') || localStorage.getItem('kaoyan-install-hint') === '1') return;
+  $('installText').textContent = /iphone|ipad|ipod/i.test(navigator.userAgent)
+    ? '📱 在 Safari 点「分享」按钮 → 「添加到主屏幕」，就能像 App 一样使用'
+    : '📱 在浏览器菜单点「添加到主屏幕 / 安装应用」，就能像 App 一样使用';
+  h.hidden = false;
+  close.addEventListener('click', () => { h.hidden = true; localStorage.setItem('kaoyan-install-hint', '1'); });
+})();
+
+// 离线缓存（部署到线上后自动生效）
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+renderAll();
+</script>
+</body>
+</html>
